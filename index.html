@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="mr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#7b1e2b"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@ h2{font-size:19px;margin:8px 2px 12px}.muted{color:var(--muted);font-size:12px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric,.panel,.item,.bill{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 7px #28150b08}
 .metric .label{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:22px;margin-top:5px}.metric small{font-size:11px;color:var(--muted)}
 .panel{margin-top:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:750;background:var(--red);color:#fff}.btn.secondary{background:#f1e9e8;color:var(--red)}.btn.green{background:var(--green)}.btn.danger{background:#b3261e}.btn:disabled{opacity:.45}
-input,select{font:inherit;padding:11px;border:1px solid #d9d0ca;border-radius:10px;background:#fff;min-width:0;width:100%}
+input,select{font:16px system-ui,-apple-system,sans-serif;padding:10px;border:1px solid #d9d0ca;border-radius:10px;background:#fff;min-width:0;width:100%}
 label{font-size:12px;color:var(--muted);display:block;margin:9px 0 5px}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:11px;display:flex;flex-direction:column;gap:7px}.item b{font-size:14px;line-height:1.35}.price{font-weight:800;color:var(--red)}.item .btn{padding:8px}
 .cartline{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;border-radius:8px;background:#f2e9e8;color:var(--red);font-weight:900;width:28px;height:28px}
@@ -28,6 +28,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .barwrap{height:12px;background:#f0e9e5;border-radius:10px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#842333,#e4a63a);border-radius:10px}
 .empty{text-align:center;color:var(--muted);padding:25px 10px}.foot{font-size:11px;color:var(--muted);text-align:center;padding:18px}
 @media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(4,1fr)}main{padding-top:22px}}
+@media(max-width:649px){
+#billing .panel:last-child{padding-bottom:92px}
+#billing .checkout-sticky{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px #0001}
+#billing .checkout-sticky .btn{min-height:46px}
+}
 @media print{header,nav,.no-print{display:none!important}body{background:white}.page{display:none!important}#receiptPrint{display:block!important}}
 </style>
 </head>
@@ -61,8 +66,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="row" style="margin-top:12px"><span>Subtotal</span><b id="subtotal">₹0</b></div>
 <label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" inputmode="decimal">
 <label>Payment Method</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select>
-<div class="row" style="margin-top:14px"><b>एकूण बिल</b><span class="total" id="grandTotal">₹0</span></div>
-<button class="btn green" style="width:100%;margin-top:14px;padding:15px;font-size:17px" onclick="saveBill()">बिल Save करा</button>
+<div class="checkout-sticky"><div class="row"><b>एकूण बिल</b><span class="total" id="grandTotal">₹0</span></div>
+<button class="btn green" style="width:100%;margin-top:8px;padding:13px;font-size:17px" onclick="saveBill()">बिल Save करा</button>
+<div id="saveStatus" class="muted" style="text-align:center;margin-top:4px"></div></div>
 </div>
 </section>
 <section id="history" class="page">
@@ -100,13 +106,13 @@ const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 let menu=JSON.parse(localStorage.getItem("hb_menu")||"null")||initialMenu.map((x,i)=>({id:i+1,name:x[0],price:x[1],type:x[2]}));
 let bills=JSON.parse(localStorage.getItem("hb_bills")||"[]"), cart={};
 function persist(){localStorage.setItem("hb_menu",JSON.stringify(menu));localStorage.setItem("hb_bills",JSON.stringify(bills));}
-function showTab(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="history")renderHistory();if(id==="reports")renderReports();if(id==="menu")renderMenuEditor();}
+function showTab(id){if(id==="billing"){let s=document.getElementById("saveStatus");if(s)s.textContent=""}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="history")renderHistory();if(id==="reports")renderReports();if(id==="menu")renderMenuEditor();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 let pickQty={};
 function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>{let q=pickQty[m.id]||1;return `<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><div class="qty" style="justify-content:center"><button onclick="pickChange(${m.id},-1)">−</button><b style="min-width:24px;text-align:center">${q}</b><button onclick="pickChange(${m.id},1)">+</button></div><button class="btn" onclick="addPicked(${m.id})">Add ${q}</button></div>`}).join("")}
 function pickChange(id,d){pickQty[id]=Math.max(1,(pickQty[id]||1)+d);renderMenuForBill()}
 function addPicked(id){let q=pickQty[id]||1;cart[id]=(cart[id]||0)+q;pickQty[id]=1;renderMenuForBill();renderCart()}
-function addCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function addCart(id){cart[id]=(cart[id]||0)+1;renderCart();let s=document.getElementById("saveStatus");if(s)s.textContent=""}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+(menu.find(m=>m.id==id)?.price||0)*q,0)}
 function renderCart(){let entries=Object.entries(cart);document.getElementById("cart").innerHTML=entries.length?entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return `<div class="cartline"><div><b>${m.name}</b><div class="muted">${money(m.price)} each</div></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${q}</b><button onclick="changeQty(${id},1)">+</button></div><b>${money(m.price*q)}</b></div>`}).join(""):'<div class="empty">अजून पदार्थ निवडलेले नाहीत.</div>';
@@ -115,7 +121,7 @@ document.getElementById("discount").addEventListener("input",renderCart);
 function saveBill(){let entries=Object.entries(cart);if(!entries.length){alert("कृपया आधी पदार्थ निवडा.");return}let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount").value)||0);if(disc>sub){alert("Discount हा Subtotal पेक्षा जास्त असू शकत नाही.");return}
 let items=entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return {id:m.id,name:m.name,price:m.price,qty:q,type:m.type}});
 let bill={id:Date.now(),date:today(),time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),customer:document.getElementById("customer").value.trim(),orderType:document.getElementById("orderType").value,payment:document.getElementById("payment").value,items,subtotal:sub,discount:disc,total:sub-disc};
-bills.push(bill);persist();cart={};document.getElementById("customer").value="";document.getElementById("discount").value=0;renderCart();refreshDashboard();alert("बिल सेव्ह झाले! Bill No. "+String(bills.length).padStart(4,"0"));showTab("history");}
+bills.push(bill);persist();cart={};document.getElementById("customer").value="";document.getElementById("discount").value=0;renderCart();refreshDashboard();document.getElementById("saveStatus").textContent="बिल सेव्ह झाले ✓ पुढचे बिल सुरू करा";document.getElementById("customer").focus({preventScroll:true});}
 function dayBills(d){return bills.filter(b=>b.date===d)}
 function sums(arr){return arr.reduce((s,b)=>s+b.total,0)}
 function itemCount(arr){return arr.reduce((s,b)=>s+b.items.reduce((a,i)=>a+i.qty,0),0)}
