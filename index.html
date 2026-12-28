@@ -108,10 +108,8 @@ let bills=JSON.parse(localStorage.getItem("hb_bills")||"[]"), cart={};
 function persist(){localStorage.setItem("hb_menu",JSON.stringify(menu));localStorage.setItem("hb_bills",JSON.stringify(bills));}
 function showTab(id){if(id==="billing"){let s=document.getElementById("saveStatus");if(s)s.textContent=""}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="history")renderHistory();if(id==="reports")renderReports();if(id==="menu")renderMenuEditor();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-let pickQty={};
-function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>{let q=pickQty[m.id]||1;return `<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><div class="qty" style="justify-content:center"><button onclick="pickChange(${m.id},-1)">−</button><b style="min-width:24px;text-align:center">${q}</b><button onclick="pickChange(${m.id},1)">+</button></div><button class="btn" onclick="addPicked(${m.id})">Add ${q}</button></div>`}).join("")}
-function pickChange(id,d){pickQty[id]=Math.max(1,(pickQty[id]||1)+d);renderMenuForBill()}
-function addPicked(id){let q=pickQty[id]||1;cart[id]=(cart[id]||0)+q;pickQty[id]=1;renderMenuForBill();renderCart()}
+function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>{let q=cart[m.id]||0;return `<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><div class="qty" style="justify-content:center"><button aria-label="कमी करा" onclick="changeMenuQty(${m.id},-1)">−</button><b style="min-width:28px;text-align:center">${q}</b><button aria-label="वाढवा" onclick="changeMenuQty(${m.id},1)">+</button></div></div>`}).join("")}
+function changeMenuQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderMenuForBill();renderCart();let s=document.getElementById("saveStatus");if(s)s.textContent=""}
 function addCart(id){cart[id]=(cart[id]||0)+1;renderCart();let s=document.getElementById("saveStatus");if(s)s.textContent=""}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+(menu.find(m=>m.id==id)?.price||0)*q,0)}
@@ -121,7 +119,7 @@ document.getElementById("discount").addEventListener("input",renderCart);
 function saveBill(){let entries=Object.entries(cart);if(!entries.length){alert("कृपया आधी पदार्थ निवडा.");return}let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount").value)||0);if(disc>sub){alert("Discount हा Subtotal पेक्षा जास्त असू शकत नाही.");return}
 let items=entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return {id:m.id,name:m.name,price:m.price,qty:q,type:m.type}});
 let bill={id:Date.now(),date:today(),time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),customer:"",orderType:document.getElementById("orderType").value,payment:document.getElementById("payment").value,items,subtotal:sub,discount:disc,total:sub-disc};
-bills.push(bill);persist();cart={};document.getElementById("discount").value=0;renderCart();refreshDashboard();document.getElementById("saveStatus").textContent="बिल सेव्ह झाले ✓ पुढचे बिल सुरू करा";}
+bills.push(bill);persist();cart={};document.getElementById("discount").value=0;renderMenuForBill();renderCart();refreshDashboard();document.getElementById("saveStatus").textContent="बिल सेव्ह झाले ✓ पुढचे बिल सुरू करा";}
 function dayBills(d){return bills.filter(b=>b.date===d)}
 function sums(arr){return arr.reduce((s,b)=>s+b.total,0)}
 function itemCount(arr){return arr.reduce((s,b)=>s+b.items.reduce((a,i)=>a+i.qty,0),0)}
