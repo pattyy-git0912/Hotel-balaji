@@ -1,0 +1,9 @@
+{
+  "name": "Hotel Balaji Billing",
+  "short_name": "Balaji Billing",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f3f0",
+  "theme_color": "#842333",
+  "icons": []
+}

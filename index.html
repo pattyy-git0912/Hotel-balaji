@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b1e2b"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Hotel Balaji</title>
+<style>
+:root{--red:#842333;--gold:#f5b83d;--bg:#f5f3f0;--ink:#242124;--muted:#777;--card:#fff;--line:#e8e2dc;--green:#177245}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(135deg,#681725,#a83d43);color:#fff;padding:20px 16px 15px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0002}
+.brand{font-size:23px;font-weight:850;letter-spacing:.2px}.sub{font-size:12px;opacity:.85;margin-top:2px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#fff;position:sticky;top:83px;z-index:4;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;background:#f3eeee;color:#6d2630;border-radius:22px;padding:10px 14px;font-weight:700}
+nav button.active{background:var(--red);color:white}
+main{max-width:900px;margin:auto;padding:14px 12px 100px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:8px 2px 12px}.muted{color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric,.panel,.item,.bill{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 7px #28150b08}
+.metric .label{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:22px;margin-top:5px}.metric small{font-size:11px;color:var(--muted)}
+.panel{margin-top:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:750;background:var(--red);color:#fff}.btn.secondary{background:#f1e9e8;color:var(--red)}.btn.green{background:var(--green)}.btn.danger{background:#b3261e}.btn:disabled{opacity:.45}
+input,select{font:inherit;padding:11px;border:1px solid #d9d0ca;border-radius:10px;background:#fff;min-width:0;width:100%}
+label{font-size:12px;color:var(--muted);display:block;margin:9px 0 5px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:11px;display:flex;flex-direction:column;gap:7px}.item b{font-size:14px;line-height:1.35}.price{font-weight:800;color:var(--red)}.item .btn{padding:8px}
+.cartline{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:8px}.qty button{border:0;border-radius:8px;background:#f2e9e8;color:var(--red);font-weight:900;width:28px;height:28px}
+.total{font-size:22px;font-weight:850;color:var(--red)}.bill{margin:9px 0}.bill h3{margin:0;font-size:15px}.tag{font-size:11px;border-radius:20px;background:#eee;padding:4px 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.barwrap{height:12px;background:#f0e9e5;border-radius:10px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#842333,#e4a63a);border-radius:10px}
+.empty{text-align:center;color:var(--muted);padding:25px 10px}.foot{font-size:11px;color:var(--muted);text-align:center;padding:18px}
+@media(min-width:650px){.menu-grid{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(4,1fr)}main{padding-top:22px}}
+@media print{header,nav,.no-print{display:none!important}body{background:white}.page{display:none!important}#receiptPrint{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">🍛 HOTEL BALAJI</div><div class="sub">Billing • Sales • Daily & Monthly Reports</div></header>
+<nav>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="billing">New Bill</button><button data-tab="history">History</button><button data-tab="reports">Analysis</button><button data-tab="menu">Menu & Rates</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>आजचा व्यवसाय</h2>
+<div class="cards">
+<div class="metric"><div class="label">आजचे Revenue</div><strong id="todayRevenue">₹0</strong><small>एकूण बिलांची रक्कम</small></div>
+<div class="metric"><div class="label">आजची Bills</div><strong id="todayBills">0</strong><small>पूर्ण झालेली बिले</small></div>
+<div class="metric"><div class="label">आज विकलेल्या थाळ्या</div><strong id="todayThalis">0</strong><small>थाळ्यांची Quantity</small></div>
+<div class="metric"><div class="label">आजचे Items</div><strong id="todayItems">0</strong><small>एकूण विकलेले पदार्थ</small></div>
+</div>
+<div class="panel"><div class="row"><b>आजची विक्री</b><span class="muted" id="todayDate"></span></div><div id="todayTop" class="muted" style="margin-top:12px">अजून विक्री नोंदलेली नाही.</div></div>
+<div class="panel"><div class="row"><b>या आठवड्याचा सारांश</b></div><div class="cards" style="margin-top:12px"><div><div class="muted">Weekly Revenue</div><b id="weekRevenue">₹0</b></div><div><div class="muted">Weekly Bills</div><b id="weekBills">0</b></div></div></div>
+<div class="panel"><div class="row"><b>महिन्याचा सारांश</b><button class="btn secondary" onclick="showTab('reports')">सविस्तर</button></div><div class="cards" style="margin-top:12px">
+<div><div class="muted">या महिन्याचे Revenue</div><b id="monthRevenue">₹0</b></div><div><div class="muted">या महिन्यातील Bills</div><b id="monthBills">0</b></div></div></div>
+</section>
+<section id="billing" class="page">
+<h2>नवीन बिल तयार करा</h2>
+<div class="panel">
+<label>ग्राहकाचे नाव (ऐच्छिक)</label><input id="customer" placeholder="उदा. Rahul">
+<label>ऑर्डर प्रकार</label><select id="orderType"><option>Hotel / Dine-in</option><option>Parcel / Takeaway</option></select>
+<label>पदार्थ निवडा</label><div class="menu-grid" id="menuForBill"></div>
+</div>
+<div class="panel"><b>बिलातील पदार्थ</b><div id="cart"><div class="empty">अजून पदार्थ निवडलेले नाहीत.</div></div>
+<div class="row" style="margin-top:12px"><span>Subtotal</span><b id="subtotal">₹0</b></div>
+<label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" inputmode="decimal">
+<label>Payment Method</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select>
+<div class="row" style="margin-top:14px"><b>एकूण बिल</b><span class="total" id="grandTotal">₹0</span></div>
+<button class="btn green" style="width:100%;margin-top:14px" onclick="saveBill()">बिल Save करा</button>
+</div>
+</section>
+<section id="history" class="page">
+<div class="row"><h2>बिल History</h2><button class="btn secondary" onclick="exportCSV()">Export CSV</button></div>
+<div class="panel"><label>तारीख निवडा</label><input id="historyDate" type="date"><div class="muted" style="margin-top:7px">निवडलेल्या तारखेची सर्व बिले येथे दिसतील.</div></div>
+<div class="panel no-print"><div class="row"><b>डेटा Backup / Restore</b><button class="btn secondary" onclick="backupData()">Backup JSON</button></div><label>पूर्वीचा Backup Restore करा</label><input id="restoreFile" type="file" accept="application/json"><button class="btn secondary" style="margin-top:8px" onclick="restoreData()">Restore Backup</button><div class="muted" style="margin-top:7px">फोन बदलण्यापूर्वी Backup डाउनलोड करून ठेवा. Restore केल्यास सध्याचा डेटा बदलला जाईल.</div></div><div id="historyList"></div>
+</section>
+<section id="reports" class="page">
+<h2>Monthly Business Analysis</h2>
+<div class="panel"><label>महिना निवडा</label><input id="monthPicker" type="month"></div>
+<div class="cards">
+<div class="metric"><div class="label">Revenue</div><strong id="rRevenue">₹0</strong></div>
+<div class="metric"><div class="label">Bills</div><strong id="rBills">0</strong></div>
+<div class="metric"><div class="label">Thalis Sold</div><strong id="rThalis">0</strong></div>
+<div class="metric"><div class="label">Average Bill</div><strong id="rAverage">₹0</strong></div>
+</div>
+<div class="panel"><b>दिवसनिहाय Revenue</b><div id="dailyBars" style="margin-top:14px"></div></div>
+<div class="panel"><b>सर्वाधिक विकलेले पदार्थ</b><div id="productRanks"></div></div>
+<div class="panel"><b>Payment Breakdown</b><div id="paymentBreakdown"></div></div>
+</section>
+<section id="menu" class="page">
+<h2>Menu & Rates</h2><p class="muted">किंमती menu card वरून भरलेल्या आहेत. बदल करायचा असल्यास Edit वापरा.</p>
+<div id="menuEditor"></div>
+<button class="btn green" style="width:100%;margin-top:12px" onclick="addMenuItem()">+ नवीन पदार्थ जोडा</button>
+</section>
+<div class="foot">Hotel Balaji • Data या device/browser मध्ये सेव्ह होतो.</div>
+</main>
+<script>
+const initialMenu=[
+["अख्खा मसूर थाळी",60,"thali"],["कोल्हापुरी मसूर थाळी",70,"thali"],["बैंगण मसाला थाळी",70,"thali"],["पनीर मसाला थाळी",80,"thali"],["काजू मसाला थाळी",80,"thali"],["काजू पनीर मसाला थाळी",80,"thali"],["शाकाहारी थाळी",120,"thali"],
+["मसूर प्लेट",20,"extra"],["तंदुरी रोटी",10,"extra"],["राईस प्लेट",20,"extra"],["कोल्हापुरी मसाला प्लेट",30,"extra"],["बैंगण मसाला प्लेट",30,"extra"],["पनीर मसाला प्लेट",50,"extra"],["काजू मसाला प्लेट",50,"extra"],["काजू पनीर मसाला प्लेट",50,"extra"],["दही वाटी",10,"extra"],["पापड",10,"extra"]
+];
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let menu=JSON.parse(localStorage.getItem("hb_menu")||"null")||initialMenu.map((x,i)=>({id:i+1,name:x[0],price:x[1],type:x[2]}));
+let bills=JSON.parse(localStorage.getItem("hb_bills")||"[]"), cart={};
+function persist(){localStorage.setItem("hb_menu",JSON.stringify(menu));localStorage.setItem("hb_bills",JSON.stringify(bills));}
+function showTab(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="history")renderHistory();if(id==="reports")renderReports();if(id==="menu")renderMenuEditor();}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>`<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><button class="btn" onclick="addCart(${m.id})">+ Add</button></div>`).join("")}
+function addCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+(menu.find(m=>m.id==id)?.price||0)*q,0)}
+function renderCart(){let entries=Object.entries(cart);document.getElementById("cart").innerHTML=entries.length?entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return `<div class="cartline"><div><b>${m.name}</b><div class="muted">${money(m.price)} each</div></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${q}</b><button onclick="changeQty(${id},1)">+</button></div><b>${money(m.price*q)}</b></div>`}).join(""):'<div class="empty">अजून पदार्थ निवडलेले नाहीत.</div>';
+let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount").value)||0);document.getElementById("subtotal").textContent=money(sub);document.getElementById("grandTotal").textContent=money(Math.max(0,sub-disc));}
+document.getElementById("discount").addEventListener("input",renderCart);
+function saveBill(){let entries=Object.entries(cart);if(!entries.length){alert("कृपया आधी पदार्थ निवडा.");return}let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount").value)||0);if(disc>sub){alert("Discount हा Subtotal पेक्षा जास्त असू शकत नाही.");return}
+let items=entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return {id:m.id,name:m.name,price:m.price,qty:q,type:m.type}});
+let bill={id:Date.now(),date:today(),time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),customer:document.getElementById("customer").value.trim(),orderType:document.getElementById("orderType").value,payment:document.getElementById("payment").value,items,subtotal:sub,discount:disc,total:sub-disc};
+bills.push(bill);persist();cart={};document.getElementById("customer").value="";document.getElementById("discount").value=0;renderCart();refreshDashboard();alert("बिल सेव्ह झाले! Bill No. "+String(bills.length).padStart(4,"0"));showTab("history");}
+function dayBills(d){return bills.filter(b=>b.date===d)}
+function sums(arr){return arr.reduce((s,b)=>s+b.total,0)}
+function itemCount(arr){return arr.reduce((s,b)=>s+b.items.reduce((a,i)=>a+i.qty,0),0)}
+function thaliCount(arr){return arr.reduce((s,b)=>s+b.items.filter(i=>i.type==="thali").reduce((a,i)=>a+i.qty,0),0)}
+function refreshDashboard(){let d=today(),db=dayBills(d),m=d.slice(0,7),mb=bills.filter(b=>b.date.startsWith(m));let dt=new Date(d+"T12:00:00"),dow=(dt.getDay()+6)%7,start=new Date(dt);start.setDate(dt.getDate()-dow);let startKey=start.getFullYear()+"-"+String(start.getMonth()+1).padStart(2,"0")+"-"+String(start.getDate()).padStart(2,"0");let wb=bills.filter(b=>b.date>=startKey&&b.date<=d);document.getElementById("weekRevenue").textContent=money(sums(wb));document.getElementById("weekBills").textContent=wb.length;document.getElementById("todayDate").textContent=d;document.getElementById("todayRevenue").textContent=money(sums(db));document.getElementById("todayBills").textContent=db.length;document.getElementById("todayThalis").textContent=thaliCount(db);document.getElementById("todayItems").textContent=itemCount(db);document.getElementById("monthRevenue").textContent=money(sums(mb));document.getElementById("monthBills").textContent=mb.length;
+let tally={};db.forEach(b=>b.items.forEach(i=>tally[i.name]=(tally[i.name]||0)+i.qty));let top=Object.entries(tally).sort((a,b)=>b[1]-a[1]).slice(0,5);document.getElementById("todayTop").innerHTML=top.length?top.map(([n,q])=>`<div class="row" style="padding:6px 0"><span>${n}</span><b>${q} sold</b></div>`).join(""):"अजून विक्री नोंदलेली नाही."}
+function renderHistory(){let d=document.getElementById("historyDate").value||today();document.getElementById("historyDate").value=d;let arr=dayBills(d).slice().reverse();document.getElementById("historyList").innerHTML=arr.length?`<div class="panel"><div class="row"><b>${d}</b><b>${money(sums(arr))}</b></div></div>`+arr.map(b=>`<div class="bill"><div class="row"><h3>Bill #${String(bills.indexOf(b)+1).padStart(4,"0")} · ${b.time}</h3><span class="tag">${b.payment}</span></div><div class="muted">${b.customer||"Walk-in"} • ${b.orderType}</div><div style="margin:8px 0">${b.items.map(i=>`${i.name} × ${i.qty}`).join("<br>")}</div><div class="row"><span class="muted">Subtotal ${money(b.subtotal)} · Discount ${money(b.discount)}</span><b>${money(b.total)}</b></div><button class="btn secondary no-print" style="margin-top:9px" onclick="printBill(${b.id})">Print / Save PDF</button></div>`).join(""):'<div class="empty">या तारखेला कोणतेही बिल नाही.</div>'}
+document.getElementById("historyDate").value=today();document.getElementById("historyDate").addEventListener("change",renderHistory);
+function printBill(id){let b=bills.find(x=>x.id===id);let w=window.open("","_blank");w.document.write(`<html><head><title>Hotel Balaji Bill</title><style>body{font-family:Arial;padding:20px}h2{text-align:center}table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #ddd}</style></head><body><h2>HOTEL BALAJI</h2><center>Bill • ${b.date} ${b.time}</center><hr>Customer: ${b.customer||"Walk-in"}<br>Order: ${b.orderType}<table>${b.items.map(i=>`<tr><td>${i.name} × ${i.qty}</td><td align="right">₹${i.price*i.qty}</td></tr>`).join("")}</table><hr>Subtotal: ${money(b.subtotal)}<br>Discount: ${money(b.discount)}<h2>Total: ${money(b.total)}</h2>Payment: ${b.payment}<center>Thank you! Visit Again.</center><script>window.print()<\/script></body></html>`);w.document.close()}
+function renderReports(){let m=document.getElementById("monthPicker").value||today().slice(0,7);document.getElementById("monthPicker").value=m;let arr=bills.filter(b=>b.date.startsWith(m)),rev=sums(arr);document.getElementById("rRevenue").textContent=money(rev);document.getElementById("rBills").textContent=arr.length;document.getElementById("rThalis").textContent=thaliCount(arr);document.getElementById("rAverage").textContent=money(arr.length?rev/arr.length:0);
+let days={};arr.forEach(b=>days[b.date]=(days[b.date]||0)+b.total);let max=Math.max(1,...Object.values(days));document.getElementById("dailyBars").innerHTML=Object.entries(days).sort().map(([d,v])=>`<div style="margin:9px 0"><div class="row"><span>${d.slice(8)}</span><b>${money(v)}</b></div><div class="barwrap"><div class="bar" style="width:${v/max*100}%"></div></div></div>`).join("")||'<div class="empty">या महिन्यात विक्री नाही.</div>';
+let products={},payments={};arr.forEach(b=>{payments[b.payment]=(payments[b.payment]||0)+b.total;b.items.forEach(i=>products[i.name]=(products[i.name]||0)+i.qty)});let ranked=Object.entries(products).sort((a,b)=>b[1]-a[1]);document.getElementById("productRanks").innerHTML=ranked.length?ranked.map(([n,q],i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${i+1}. ${n}</span><b>${q} sold</b></div>`).join(""):'<div class="empty">डेटा उपलब्ध नाही.</div>';document.getElementById("paymentBreakdown").innerHTML=Object.entries(payments).map(([n,v])=>`<div class="row" style="padding:7px 0"><span>${n}</span><b>${money(v)}</b></div>`).join("")||'<div class="empty">डेटा उपलब्ध नाही.</div>'}
+document.getElementById("monthPicker").value=today().slice(0,7);document.getElementById("monthPicker").addEventListener("change",renderReports);
+function renderMenuEditor(){document.getElementById("menuEditor").innerHTML=menu.map(m=>`<div class="bill"><div class="row"><b>${m.name}</b><span class="tag">${m.type==="thali"?"Thali":"Extra"}</span></div><div class="row" style="margin-top:8px"><input aria-label="Price" type="number" min="0" value="${m.price}" id="price${m.id}" style="max-width:130px"><button class="btn secondary" onclick="updatePrice(${m.id})">Update Price</button></div></div>`).join("")}
+function updatePrice(id){let p=Number(document.getElementById("price"+id).value);if(p<0||!Number.isFinite(p)){alert("योग्य किंमत टाका");return}menu.find(m=>m.id===id).price=p;persist();renderMenuEditor();renderMenuForBill();alert("किंमत अपडेट झाली.");}
+function addMenuItem(){let name=prompt("पदार्थाचे नाव");if(!name)return;let price=Number(prompt("किंमत (₹)"));if(!Number.isFinite(price)||price<0){alert("योग्य किंमत टाका");return}let type=confirm("हा पदार्थ थाळी आहे का? OK = थाळी, Cancel = Extra");menu.push({id:Date.now(),name,price,type:type?"thali":"extra"});persist();renderMenuEditor();renderMenuForBill()}
+function backupData(){let data={menu,bills,createdAt:new Date().toISOString()};let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="hotel-balaji-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function restoreData(){let f=document.getElementById("restoreFile").files[0];if(!f){alert("कृपया Backup JSON file निवडा.");return}let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data.menu)||!Array.isArray(data.bills))throw Error();if(!confirm("सध्याचा डेटा Backup मधील डेटाने बदलायचा आहे का?"))return;menu=data.menu;bills=data.bills;persist();renderMenuForBill();refreshDashboard();renderHistory();alert("Backup Restore झाले.")}catch(e){alert("ही योग्य Hotel Balaji Backup फाइल नाही.")}};r.readAsText(f)}
+function exportCSV(){let rows=[["Date","Time","Customer","Order","Payment","Items","Subtotal","Discount","Total"]];bills.forEach(b=>rows.push([b.date,b.time,b.customer,b.orderType,b.payment,b.items.map(i=>`${i.name} x${i.qty}`).join("; "),b.subtotal,b.discount,b.total]));let csv=rows.map(r=>r.map(x=>'"'+String(x??"").replaceAll('"','""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="hotel-balaji-bills.csv";a.click();URL.revokeObjectURL(a.href)}
+renderMenuForBill();renderCart();refreshDashboard();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
