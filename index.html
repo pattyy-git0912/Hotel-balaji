@@ -55,14 +55,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="panel">
 <label>ग्राहकाचे नाव (ऐच्छिक)</label><input id="customer" placeholder="उदा. Rahul">
 <label>ऑर्डर प्रकार</label><select id="orderType"><option>Hotel / Dine-in</option><option>Parcel / Takeaway</option></select>
-<label>पदार्थ निवडा</label><div class="menu-grid" id="menuForBill"></div>
+<label>पदार्थ निवडा — प्रत्येक पदार्थासमोर Quantity निवडा आणि Add दाबा</label><div class="menu-grid" id="menuForBill"></div>
 </div>
 <div class="panel"><b>बिलातील पदार्थ</b><div id="cart"><div class="empty">अजून पदार्थ निवडलेले नाहीत.</div></div>
 <div class="row" style="margin-top:12px"><span>Subtotal</span><b id="subtotal">₹0</b></div>
 <label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" inputmode="decimal">
 <label>Payment Method</label><select id="payment"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select>
 <div class="row" style="margin-top:14px"><b>एकूण बिल</b><span class="total" id="grandTotal">₹0</span></div>
-<button class="btn green" style="width:100%;margin-top:14px" onclick="saveBill()">बिल Save करा</button>
+<button class="btn green" style="width:100%;margin-top:14px;padding:15px;font-size:17px" onclick="saveBill()">बिल Save करा</button>
 </div>
 </section>
 <section id="history" class="page">
@@ -102,7 +102,10 @@ let bills=JSON.parse(localStorage.getItem("hb_bills")||"[]"), cart={};
 function persist(){localStorage.setItem("hb_menu",JSON.stringify(menu));localStorage.setItem("hb_bills",JSON.stringify(bills));}
 function showTab(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="history")renderHistory();if(id==="reports")renderReports();if(id==="menu")renderMenuEditor();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>`<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><button class="btn" onclick="addCart(${m.id})">+ Add</button></div>`).join("")}
+let pickQty={};
+function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>{let q=pickQty[m.id]||1;return `<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><div class="qty" style="justify-content:center"><button onclick="pickChange(${m.id},-1)">−</button><b style="min-width:24px;text-align:center">${q}</b><button onclick="pickChange(${m.id},1)">+</button></div><button class="btn" onclick="addPicked(${m.id})">Add ${q}</button></div>`}).join("")}
+function pickChange(id,d){pickQty[id]=Math.max(1,(pickQty[id]||1)+d);renderMenuForBill()}
+function addPicked(id){let q=pickQty[id]||1;cart[id]=(cart[id]||0)+q;pickQty[id]=1;renderMenuForBill();renderCart()}
 function addCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+(menu.find(m=>m.id==id)?.price||0)*q,0)}
