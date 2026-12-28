@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <section id="billing" class="page">
 <h2>नवीन बिल तयार करा</h2>
 <div class="panel">
-<label>ग्राहकाचे नाव (ऐच्छिक)</label><input id="customer" placeholder="उदा. Rahul">
+
 <label>ऑर्डर प्रकार</label><select id="orderType"><option>Hotel / Dine-in</option><option>Parcel / Takeaway</option></select>
 <label>पदार्थ निवडा — प्रत्येक पदार्थासमोर Quantity निवडा आणि Add दाबा</label><div class="menu-grid" id="menuForBill"></div>
 </div>
@@ -120,8 +120,8 @@ let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount")
 document.getElementById("discount").addEventListener("input",renderCart);
 function saveBill(){let entries=Object.entries(cart);if(!entries.length){alert("कृपया आधी पदार्थ निवडा.");return}let sub=getSubtotal(),disc=Math.max(0,Number(document.getElementById("discount").value)||0);if(disc>sub){alert("Discount हा Subtotal पेक्षा जास्त असू शकत नाही.");return}
 let items=entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return {id:m.id,name:m.name,price:m.price,qty:q,type:m.type}});
-let bill={id:Date.now(),date:today(),time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),customer:document.getElementById("customer").value.trim(),orderType:document.getElementById("orderType").value,payment:document.getElementById("payment").value,items,subtotal:sub,discount:disc,total:sub-disc};
-bills.push(bill);persist();cart={};document.getElementById("customer").value="";document.getElementById("discount").value=0;renderCart();refreshDashboard();document.getElementById("saveStatus").textContent="बिल सेव्ह झाले ✓ पुढचे बिल सुरू करा";}
+let bill={id:Date.now(),date:today(),time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),customer:"",orderType:document.getElementById("orderType").value,payment:document.getElementById("payment").value,items,subtotal:sub,discount:disc,total:sub-disc};
+bills.push(bill);persist();cart={};document.getElementById("discount").value=0;renderCart();refreshDashboard();document.getElementById("saveStatus").textContent="बिल सेव्ह झाले ✓ पुढचे बिल सुरू करा";}
 function dayBills(d){return bills.filter(b=>b.date===d)}
 function sums(arr){return arr.reduce((s,b)=>s+b.total,0)}
 function itemCount(arr){return arr.reduce((s,b)=>s+b.items.reduce((a,i)=>a+i.qty,0),0)}
