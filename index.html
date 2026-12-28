@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="panel">
 
 <label>ऑर्डर प्रकार</label><select id="orderType"><option>Hotel / Dine-in</option><option>Parcel / Takeaway</option></select>
-<label>पदार्थ निवडा — प्रत्येक पदार्थासमोर Quantity निवडा आणि Add दाबा</label><div class="menu-grid" id="menuForBill"></div>
+<label>पदार्थ निवडा — प्रत्येक पदार्थासमोरील + / − दाबा — बिलात quantity लगेच बदलेल</label><div class="menu-grid" id="menuForBill"></div>
 </div>
 <div class="panel"><b>बिलातील पदार्थ</b><div id="cart"><div class="empty">अजून पदार्थ निवडलेले नाहीत.</div></div>
 <div class="row" style="margin-top:12px"><span>Subtotal</span><b id="subtotal">₹0</b></div>
@@ -110,7 +110,6 @@ function showTab(id){if(id==="billing"){let s=document.getElementById("saveStatu
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function renderMenuForBill(){document.getElementById("menuForBill").innerHTML=menu.map(m=>{let q=cart[m.id]||0;return `<div class="item"><b>${m.name}</b><span class="price">${money(m.price)}</span><div class="qty" style="justify-content:center"><button aria-label="कमी करा" onclick="changeMenuQty(${m.id},-1)">−</button><b style="min-width:28px;text-align:center">${q}</b><button aria-label="वाढवा" onclick="changeMenuQty(${m.id},1)">+</button></div></div>`}).join("")}
 function changeMenuQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderMenuForBill();renderCart();let s=document.getElementById("saveStatus");if(s)s.textContent=""}
-function addCart(id){cart[id]=(cart[id]||0)+1;renderCart();let s=document.getElementById("saveStatus");if(s)s.textContent=""}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
 function getSubtotal(){return Object.entries(cart).reduce((s,[id,q])=>s+(menu.find(m=>m.id==id)?.price||0)*q,0)}
 function renderCart(){let entries=Object.entries(cart);document.getElementById("cart").innerHTML=entries.length?entries.map(([id,q])=>{let m=menu.find(x=>x.id==id);return `<div class="cartline"><div><b>${m.name}</b><div class="muted">${money(m.price)} each</div></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button><b>${q}</b><button onclick="changeQty(${id},1)">+</button></div><b>${money(m.price*q)}</b></div>`}).join(""):'<div class="empty">अजून पदार्थ निवडलेले नाहीत.</div>';
